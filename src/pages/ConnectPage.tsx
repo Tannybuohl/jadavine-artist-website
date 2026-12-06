@@ -87,7 +87,7 @@ export const ConnectPage: React.FC = () => {
 
                 <div className="text-xs text-[#BDB4A4] space-y-1">
                   <p>1,314 Followers · 23,861 Plays · 145 Songs</p>
-                  <p className="text-[#8A8275]">Daily uploads and studio revisions</p>
+                  <p className="text-[#8A8275]">Studio revisions and new releases</p>
                 </div>
 
                 <div className="pt-2">
@@ -161,9 +161,8 @@ export const ConnectPage: React.FC = () => {
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif text-xl font-bold text-[#F5EEDD]">
-                  Submission Received
+                  Design Preview
                 </h3>
-                {/* Clear on-page notice as strictly instructed */}
                 <p className="text-sm text-[#D9A441] font-medium max-w-md mx-auto">
                   This form is a design preview — enquiries are not sent anywhere yet.
                 </p>
@@ -203,7 +202,7 @@ export const ConnectPage: React.FC = () => {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="e.g. Marcus Vance"
+                      placeholder="Your name"
                       className="w-full px-4 py-3 bg-[#171310] border border-[#3A3026] text-[#F5EEDD] text-sm focus:outline-none focus:border-[#D9A441] transition-colors"
                     />
                   </div>
@@ -276,8 +275,8 @@ export const ConnectPage: React.FC = () => {
                   </button>
                 </div>
 
-                <p className="text-[11px] text-[#8A8275] pt-2">
-                  Notice: All inquiries are reviewed for professional authenticity.
+                <p className="text-xs text-[#D9A441] pt-2">
+                  This form is a design preview — enquiries are not sent anywhere yet.
                 </p>
               </form>
             )}
