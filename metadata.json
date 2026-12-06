@@ -1,0 +1,6 @@
+{
+  "name": "Jadavine — Artist Website",
+  "description": "Official artist website for Jadavine (@slim_thugga_) from Knoxville, TN. Old school but nice R&B, soul, and hip hop discography and players.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

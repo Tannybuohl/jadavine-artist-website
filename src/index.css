@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --color-gold: #D9A441;
+  --color-gold-hover: #E5B355;
+  --color-gold-deep: #C98A2E;
+  --color-charcoal-dark: #171310;
+  --color-charcoal-warm: #1E1813;
+  --color-charcoal-card: #231C16;
+  --color-charcoal-card-hover: #2B231C;
+  --color-charcoal-border: #3A3026;
+  --color-cream: #F5EEDD;
+  --color-cream-muted: #BDB4A4;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #171310;
+    color: #F5EEDD;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, .font-serif {
+    font-family: var(--font-serif);
+  }
+}
+
+/* Custom delicate gold scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #171310;
+}
+::-webkit-scrollbar-thumb {
+  background: #3A3026;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #D9A441;
+}
