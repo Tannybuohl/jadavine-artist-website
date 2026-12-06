@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, CheckCircle2, ShieldCheck, Send } from 'lucide-react';
 import { ARTIST } from '../data/artistData';
+import { SplitHeading, isReducedMotion } from '../components/animations';
 
 export const ConnectPage: React.FC = () => {
   const [formData, setFormData] = useState({
@@ -11,6 +14,43 @@ export const ConnectPage: React.FC = () => {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const pageRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const platformsRef = useRef<HTMLDivElement>(null);
+  const formRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (isReducedMotion() || !pageRef.current) return;
+
+    try {
+      const sections = [
+        { ref: headerRef, selector: '[data-connect-reveal]' },
+        { ref: platformsRef, selector: '[data-connect-reveal]' },
+        { ref: formRef, selector: '[data-connect-reveal]' },
+      ];
+
+      sections.forEach(({ ref, selector }) => {
+        if (!ref.current) return;
+        const items = ref.current.querySelectorAll(selector);
+        if (items.length > 0) {
+          gsap.from(items, {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: ref.current,
+              start: 'top 85%',
+              once: true,
+            },
+          });
+        }
+      });
+    } catch (err) {
+      console.warn('ConnectPage animation error:', err);
+    }
+  }, []);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,16 +71,18 @@ export const ConnectPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-16 sm:space-y-24 pb-24">
+    <div ref={pageRef} className="space-y-16 sm:space-y-24 pb-24">
       {/* Header */}
-      <section className="relative border-b border-[#3A3026] pt-8 md:pt-16 pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+      <section ref={headerRef} className="relative border-b border-[#3A3026] pt-8 md:pt-16 pb-12">
+        <div data-connect-reveal className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <div className="text-xs font-semibold tracking-widest uppercase text-[#D9A441]">
             Direct Channels
           </div>
-          <h1 className="font-serif text-4xl sm:text-6xl font-black text-[#F5EEDD] tracking-tight">
-            Connect &amp; Inquiries
-          </h1>
+          <SplitHeading
+            text="Connect & Inquiries"
+            as="h1"
+            className="font-serif text-4xl sm:text-6xl font-black text-[#F5EEDD] tracking-tight"
+          />
           <p className="text-[#BDB4A4] text-base sm:text-lg max-w-2xl font-light">
             Stream official releases on verified platforms and submit professional collaboration inquiries.
           </p>
@@ -51,23 +93,28 @@ export const ConnectPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
           {/* Left: Verified Platform Cards ONLY (BandLab + YouTube) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="space-y-2">
+          <div ref={platformsRef} className="lg:col-span-5 space-y-6">
+            <div data-connect-reveal className="space-y-2">
               <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#D9A441]">
                 <ShieldCheck className="w-4 h-4" />
                 <span>Verified Platforms</span>
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]">
-                Official Channels
-              </h2>
+              <SplitHeading
+                text="Official Channels"
+                as="h2"
+                className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]"
+              />
               <p className="text-sm text-[#BDB4A4]">
                 Follow Jadavine directly on his official streaming and video hubs:
               </p>
             </div>
 
             <div className="space-y-4 pt-2">
-              {/* BandLab Card */}
-              <div className="bg-[#1E1813] border border-[#3A3026] p-6 space-y-4 hover:border-[#D9A441]/50 transition-colors">
+              {/* BandLab Card with card hover lift & glow */}
+              <div
+                data-connect-reveal
+                className="bg-[#1E1813] border border-[#3A3026] p-6 space-y-4 card-hover-effect cursor-pointer"
+              >
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs font-mono text-[#D9A441] uppercase tracking-wider">
@@ -103,8 +150,11 @@ export const ConnectPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* YouTube Card */}
-              <div className="bg-[#1E1813] border border-[#3A3026] p-6 space-y-4 hover:border-[#D9A441]/50 transition-colors">
+              {/* YouTube Card with card hover lift & glow */}
+              <div
+                data-connect-reveal
+                className="bg-[#1E1813] border border-[#3A3026] p-6 space-y-4 card-hover-effect cursor-pointer"
+              >
                 <div className="flex items-start justify-between">
                   <div>
                     <span className="text-xs font-mono text-[#D9A441] uppercase tracking-wider">
@@ -142,21 +192,29 @@ export const ConnectPage: React.FC = () => {
           </div>
 
           {/* Right: Booking / Collaboration Form (UNWIRED) */}
-          <div className="lg:col-span-7 bg-[#1E1813] border border-[#3A3026] p-6 sm:p-10 space-y-6">
-            <div>
+          <div
+            ref={formRef}
+            className="lg:col-span-7 bg-[#1E1813] border border-[#3A3026] p-6 sm:p-10 space-y-6 card-hover-effect"
+          >
+            <div data-connect-reveal>
               <div className="text-xs font-semibold tracking-widest uppercase text-[#D9A441] mb-1">
                 Artist Inquiries
               </div>
-              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]">
-                Booking &amp; Collaboration
-              </h2>
+              <SplitHeading
+                text="Booking & Collaboration"
+                as="h2"
+                className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]"
+              />
               <p className="text-xs sm:text-sm text-[#BDB4A4] mt-1">
                 Send a proposal for vocal features, music production, or media coverage.
               </p>
             </div>
 
             {submitted ? (
-              <div className="p-8 bg-[#171310] border border-[#D9A441]/40 space-y-4 text-center">
+              <div
+                data-connect-reveal
+                className="p-8 bg-[#171310] border border-[#D9A441]/40 space-y-4 text-center card-hover-effect"
+              >
                 <div className="w-12 h-12 rounded-full bg-[#D9A441]/10 text-[#D9A441] flex items-center justify-center mx-auto">
                   <CheckCircle2 className="w-6 h-6" />
                 </div>
@@ -189,7 +247,7 @@ export const ConnectPage: React.FC = () => {
             ) : (
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
+                  <div data-connect-reveal className="space-y-1.5">
                     <label
                       htmlFor="connect-name"
                       className="block text-xs uppercase tracking-wider text-[#A0988A] font-medium"
@@ -207,7 +265,7 @@ export const ConnectPage: React.FC = () => {
                     />
                   </div>
 
-                  <div className="space-y-1.5">
+                  <div data-connect-reveal className="space-y-1.5">
                     <label
                       htmlFor="connect-email"
                       className="block text-xs uppercase tracking-wider text-[#A0988A] font-medium"
@@ -226,7 +284,7 @@ export const ConnectPage: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
+                <div data-connect-reveal className="space-y-1.5">
                   <label
                     htmlFor="connect-type"
                     className="block text-xs uppercase tracking-wider text-[#A0988A] font-medium"
@@ -247,7 +305,7 @@ export const ConnectPage: React.FC = () => {
                   </select>
                 </div>
 
-                <div className="space-y-1.5">
+                <div data-connect-reveal className="space-y-1.5">
                   <label
                     htmlFor="connect-message"
                     className="block text-xs uppercase tracking-wider text-[#A0988A] font-medium"
@@ -265,17 +323,17 @@ export const ConnectPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="pt-2">
+                <div data-connect-reveal className="pt-2">
                   <button
                     type="submit"
-                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-[#D9A441] text-[#171310] font-bold text-xs tracking-widest uppercase hover:bg-[#E5B355] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 bg-[#D9A441] text-[#171310] font-bold text-xs tracking-widest uppercase hover:bg-[#E5B355] transition-colors cursor-pointer shadow-lg shadow-[#D9A441]/10 hover:-translate-y-0.5"
                   >
                     <span>Submit Enquiry</span>
                     <Send className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
-                <p className="text-xs text-[#D9A441] pt-2">
+                <p data-connect-reveal className="text-xs text-[#D9A441] pt-2">
                   This form is a design preview — enquiries are not sent anywhere yet.
                 </p>
               </form>

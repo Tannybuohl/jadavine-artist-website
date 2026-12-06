@@ -48,3 +48,28 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #D9A441;
 }
+
+/* Card hover lift / gold glow / scale */
+.card-hover-effect {
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, box-shadow;
+}
+.card-hover-effect:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 36px -8px rgba(217, 164, 65, 0.22), 0 0 0 1px rgba(217, 164, 65, 0.35);
+}
+
+/* Continuous smooth marquee */
+@keyframes marquee-infinite {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+.animate-marquee-smooth {
+  display: flex;
+  width: max-content;
+  animation: marquee-infinite 35s linear infinite;
+  will-change: transform;
+}
+.animate-marquee-smooth:hover {
+  animation-play-state: paused;
+}

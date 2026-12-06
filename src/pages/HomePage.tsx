@@ -1,8 +1,17 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ArrowRight, Music, Play, Disc3, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowRight, Music, Disc3, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { ARTIST, FEATURED_TRACK, TOP_TRACKS, ALBUMS } from '../data/artistData';
 import { BandLabPlayer } from '../components/BandLabPlayer';
+import {
+  SplitHeading,
+  ScrambleText,
+  CountUpStat,
+  HeroParticles,
+  MarqueeStrip,
+  isReducedMotion,
+} from '../components/animations';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
@@ -10,65 +19,99 @@ interface HomePageProps {
 
 export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const heroRef = useRef<HTMLDivElement>(null);
+  const heroImageContainerRef = useRef<HTMLDivElement>(null);
   const featuredRef = useRef<HTMLDivElement>(null);
+  const albumStoryRef = useRef<HTMLDivElement>(null);
+  const topTracksRef = useRef<HTMLDivElement>(null);
   const quotesRef = useRef<HTMLDivElement>(null);
+  const platformsRef = useRef<HTMLDivElement>(null);
+
+  // Marquee list of official tracks & albums
+  const marqueeItems = [
+    'I want you on my side',
+    'Knoxville City Boy',
+    'Vol For Life',
+    'Bet',
+    'Love the Ladies',
+    'In my zone',
+    'World Wide',
+    'Bonified',
+    'Good $ Bad Intentions',
+    'Blessed & Cursed Vol 2',
+    'Blessed &Cursed',
+    'Damn',
+  ];
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (isReducedMotion()) return;
 
-    const ctx = gsap.context(() => {
-      // Hero elements entrance
-      gsap.from('.gsap-hero-title', {
-        y: 40,
-        opacity: 0,
-        duration: 1.1,
-        ease: 'power3.out',
-      });
-      gsap.from('.gsap-hero-sub', {
-        y: 20,
-        opacity: 0,
-        duration: 0.9,
-        delay: 0.25,
-        ease: 'power3.out',
-      });
-      gsap.from('.gsap-hero-image', {
-        scale: 0.95,
-        opacity: 0,
-        duration: 1.2,
-        delay: 0.35,
-        ease: 'power2.out',
-      });
-      gsap.from('.gsap-stat-item', {
-        y: 15,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
-        delay: 0.5,
-        ease: 'power2.out',
-      });
-    }, heroRef);
+    try {
+      // 1. Hero Parallax: profile photo moves slower than hero text
+      if (heroRef.current && heroImageContainerRef.current) {
+        gsap.to(heroImageContainerRef.current, {
+          yPercent: 14,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: heroRef.current,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1.2,
+          },
+        });
+      }
 
-    return () => ctx.revert();
+      // 2. ScrollTrigger reveals on every section with staggered children (~0.08s, power3.out, once)
+      const sections = [
+        { ref: featuredRef, selector: '[data-reveal-child]' },
+        { ref: albumStoryRef, selector: '[data-reveal-child]' },
+        { ref: topTracksRef, selector: '[data-reveal-child]' },
+        { ref: quotesRef, selector: '[data-reveal-child]' },
+        { ref: platformsRef, selector: '[data-reveal-child]' },
+      ];
+
+      sections.forEach(({ ref, selector }) => {
+        if (!ref.current) return;
+        const children = ref.current.querySelectorAll(selector);
+        if (children.length > 0) {
+          gsap.from(children, {
+            y: 32,
+            opacity: 0,
+            duration: 0.85,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: ref.current,
+              start: 'top 85%',
+              once: true,
+            },
+          });
+        }
+      });
+    } catch (err) {
+      console.warn('HomePage animation error:', err);
+    }
   }, []);
 
   const knoxvilleAlbum = ALBUMS.find((a) => a.id === 'knoxville-city-boy') || ALBUMS[0];
   const homeTopTracks = TOP_TRACKS.slice(0, 8);
 
   return (
-    <div className="space-y-24 md:space-y-36 pb-20">
+    <div className="space-y-20 md:space-y-32 pb-20">
       {/* SECTION 1: HERO */}
       <section
         ref={heroRef}
         className="relative pt-8 md:pt-16 border-b border-[#3A3026] pb-16 overflow-hidden"
       >
+        {/* Subtle gold particle canvas dust effect in the hero only */}
+        <HeroParticles />
+
         {/* Subtle background golden aura */}
         <div
           className="pointer-events-none absolute -top-40 right-1/4 w-[500px] h-[500px] rounded-full bg-[#D9A441]/5 blur-[120px]"
           aria-hidden="true"
         />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
             {/* Left Column: Typography & Intent */}
             <div className="lg:col-span-7 space-y-6">
@@ -79,12 +122,15 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </div>
 
               <div className="space-y-3">
-                <h1 className="gsap-hero-title font-serif text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight text-[#F5EEDD] leading-[0.95]">
-                  JADAVINE
+                {/* Artist Name with Scramble / Letter-Roll Effect */}
+                <h1 className="font-serif text-5xl sm:text-7xl lg:text-8xl font-black tracking-tight text-[#F5EEDD] leading-[0.95]">
+                  <ScrambleText text="JADAVINE" duration={1.2} />
                 </h1>
-                <p className="gsap-hero-sub font-serif italic text-2xl sm:text-3xl text-[#D9A441] tracking-wide">
-                  &ldquo;{ARTIST.tagline}&rdquo;
-                </p>
+
+                {/* Hero subtitle with Word-by-Word Split-Text Reveal */}
+                <div className="font-serif italic text-2xl sm:text-3xl text-[#D9A441] tracking-wide">
+                  &ldquo;<SplitHeading text={ARTIST.tagline} as="span" rotate={2.5} />&rdquo;
+                </div>
               </div>
 
               <p className="text-[#BDB4A4] text-base sm:text-lg leading-relaxed max-w-xl font-light">
@@ -96,7 +142,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <button
                   onClick={() => onNavigate('music')}
-                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#D9A441] text-[#171310] font-semibold text-xs tracking-wider uppercase hover:bg-[#E5B355] transition-all cursor-pointer shadow-lg shadow-[#D9A441]/10"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#D9A441] text-[#171310] font-semibold text-xs tracking-wider uppercase hover:bg-[#E5B355] transition-all cursor-pointer shadow-lg shadow-[#D9A441]/15 hover:-translate-y-0.5"
                 >
                   <Music className="w-4 h-4" />
                   <span>Listen to Discography</span>
@@ -106,7 +152,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   href={ARTIST.bandlabUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#231C16] border border-[#3A3026] text-[#F5EEDD] hover:border-[#D9A441]/60 hover:text-[#D9A441] font-semibold text-xs tracking-wider uppercase transition-all"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 bg-[#231C16] border border-[#3A3026] text-[#F5EEDD] hover:border-[#D9A441]/60 hover:text-[#D9A441] font-semibold text-xs tracking-wider uppercase transition-all hover:-translate-y-0.5"
                 >
                   <span>BandLab Profile</span>
                   <ArrowUpRight className="w-4 h-4" />
@@ -114,9 +160,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </div>
             </div>
 
-            {/* Right Column: Real BandLab Profile Photo */}
+            {/* Right Column: Real BandLab Profile Photo with Parallax Scrub */}
             <div className="lg:col-span-5 flex justify-center lg:justify-end">
-              <div className="gsap-hero-image relative w-full max-w-md aspect-[4/5] bg-[#1E1813] border-2 border-[#3A3026] p-2.5 shadow-2xl shadow-black/60 group">
+              <div
+                ref={heroImageContainerRef}
+                className="relative w-full max-w-md aspect-[4/5] bg-[#1E1813] border-2 border-[#3A3026] p-2.5 shadow-2xl shadow-black/60 group card-hover-effect"
+              >
                 <div className="relative w-full h-full overflow-hidden bg-[#171310]">
                   <img
                     src={ARTIST.profilePhoto}
@@ -136,42 +185,52 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* Full-width Stats Strip below Hero Split */}
+          {/* Full-width Stats Strip below Hero Split with Count-Up Animations */}
           <div className="mt-16 pt-8 border-t border-[#3A3026] grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-            <div className="gsap-stat-item space-y-1">
-              <div className="font-serif text-3xl sm:text-4xl font-bold text-[#D9A441] tabular-nums">
-                {ARTIST.stats.followers}
-              </div>
+            <div className="space-y-1">
+              <CountUpStat
+                value={1314}
+                className="font-serif text-3xl sm:text-4xl font-bold text-[#D9A441]"
+              />
               <div className="text-xs uppercase tracking-wider text-[#A0988A]">BandLab Followers</div>
             </div>
 
-            <div className="gsap-stat-item space-y-1">
-              <div className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD] tabular-nums">
-                {ARTIST.stats.plays}
-              </div>
+            <div className="space-y-1">
+              <CountUpStat
+                value={23861}
+                className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]"
+              />
               <div className="text-xs uppercase tracking-wider text-[#A0988A]">Verified Plays</div>
             </div>
 
-            <div className="gsap-stat-item space-y-1">
-              <div className="font-serif text-3xl sm:text-4xl font-bold text-[#D9A441] tabular-nums">
-                {ARTIST.stats.songs}
-              </div>
+            <div className="space-y-1">
+              <CountUpStat
+                value={145}
+                className="font-serif text-3xl sm:text-4xl font-bold text-[#D9A441]"
+              />
               <div className="text-xs uppercase tracking-wider text-[#A0988A]">Total Tracks</div>
             </div>
 
-            <div className="gsap-stat-item space-y-1">
-              <div className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD] tabular-nums">
-                {ARTIST.stats.released2026}
-              </div>
+            <div className="space-y-1">
+              <CountUpStat
+                value={75}
+                className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]"
+              />
               <div className="text-xs uppercase tracking-wider text-[#A0988A]">Released in 2026</div>
             </div>
           </div>
         </div>
       </section>
 
+      {/* CONTINUOUS MARQUEE STRIP */}
+      <MarqueeStrip items={marqueeItems} speed="32s" />
+
       {/* SECTION 2: FEATURED #1 TRACK SPOTLIGHT */}
       <section ref={featuredRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="relative bg-gradient-to-br from-[#261E17] via-[#1E1813] to-[#171310] border border-[#D9A441]/40 p-6 sm:p-10 lg:p-12 shadow-2xl">
+        <div
+          data-reveal-child
+          className="relative bg-gradient-to-br from-[#261E17] via-[#1E1813] to-[#171310] border border-[#D9A441]/40 p-6 sm:p-10 lg:p-12 shadow-2xl card-hover-effect"
+        >
           <div className="absolute top-0 right-0 w-32 h-32 bg-[#D9A441]/10 rounded-bl-full pointer-events-none" />
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -181,8 +240,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 <span>#1 Most Streamed Track</span>
               </div>
 
+              {/* Scramble text on featured track title */}
               <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#F5EEDD] leading-tight">
-                {FEATURED_TRACK.title}
+                <ScrambleText text={FEATURED_TRACK.title} duration={1.1} triggerOnScroll />
               </h2>
 
               <div className="flex items-center gap-3 text-sm text-[#BDB4A4]">
@@ -254,8 +314,11 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* SECTION 3: 'KNOXVILLE CITY BOY' ALBUM LEAD STORY */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="border border-[#3A3026] bg-[#1E1813] p-8 lg:p-12">
+      <section ref={albumStoryRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          data-reveal-child
+          className="border border-[#3A3026] bg-[#1E1813] p-8 lg:p-12 card-hover-effect"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             {/* Album Cover Art */}
             <div className="lg:col-span-5">
@@ -276,9 +339,12 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 Lead Album Release
               </div>
 
-              <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#F5EEDD]">
-                {knoxvilleAlbum.title}
-              </h2>
+              {/* Split Heading for Album Title */}
+              <SplitHeading
+                text={knoxvilleAlbum.title}
+                as="h2"
+                className="font-serif text-3xl sm:text-5xl font-bold text-[#F5EEDD]"
+              />
 
               <div className="flex items-center gap-3 text-xs sm:text-sm text-[#BDB4A4]">
                 <span>{knoxvilleAlbum.trackCount} Tracks</span>
@@ -321,15 +387,20 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* SECTION 4: TOP TRACKS (TOP 8) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#3A3026]">
+      <section ref={topTracksRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div
+          data-reveal-child
+          className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[#3A3026]"
+        >
           <div>
             <div className="text-xs font-semibold tracking-widest uppercase text-[#D9A441] mb-1">
               Popular Releases
             </div>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]">
-              Top Tracks
-            </h2>
+            <SplitHeading
+              text="Top Tracks"
+              as="h2"
+              className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]"
+            />
           </div>
           <button
             onClick={() => onNavigate('music')}
@@ -343,7 +414,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         {/* 8 Track Cards in 2 columns */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {homeTopTracks.map((track, idx) => (
-            <div key={track.id} className="relative">
+            <div key={track.id} data-reveal-child className="relative">
               <div className="absolute top-3 right-3 z-10 text-[11px] font-mono text-[#A0988A]">
                 #{idx + 1}
               </div>
@@ -361,20 +432,25 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
       {/* SECTION 5: PULL QUOTES (STRICTLY 'Old school but nice' & 'Vol For Life') */}
       <section ref={quotesRef} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="py-12 px-6 sm:px-12 border-y border-[#3A3026] text-center space-y-10">
+        <div
+          data-reveal-child
+          className="py-12 px-6 sm:px-12 border-y border-[#3A3026] text-center space-y-10 card-hover-effect bg-[#1A1410]"
+        >
           <div className="space-y-4">
             <span className="text-[#D9A441] font-serif text-5xl leading-none">&ldquo;</span>
-            <h3 className="font-serif italic text-3xl sm:text-5xl text-[#F5EEDD] max-w-2xl mx-auto leading-tight">
-              Old school but nice
-            </h3>
+            <div className="font-serif italic text-3xl sm:text-5xl text-[#F5EEDD] max-w-2xl mx-auto leading-tight">
+              <SplitHeading text={ARTIST.tagline} as="h3" rotate={3} />
+            </div>
             <div className="w-16 h-[1px] bg-[#D9A441] mx-auto mt-4" />
             <p className="text-xs uppercase tracking-widest text-[#A0988A]">Jadavine Signature Statement</p>
           </div>
 
           <div className="pt-6 space-y-3">
-            <h4 className="font-serif text-2xl sm:text-4xl font-bold text-[#D9A441] tracking-wider uppercase">
-              Vol For Life
-            </h4>
+            <SplitHeading
+              text="Vol For Life"
+              as="h4"
+              className="font-serif text-2xl sm:text-4xl font-bold text-[#D9A441] tracking-wider uppercase"
+            />
             <p className="text-xs text-[#BDB4A4] tracking-wide">
               Tennessee roots · Knoxville bred · 100% authentic
             </p>
@@ -383,18 +459,23 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* SECTION 6: VERIFIED PLATFORMS & BOOKING TEASER */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section ref={platformsRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Verified Platforms (BandLab + YouTube ONLY) */}
-          <div className="lg:col-span-7 bg-[#1E1813] border border-[#3A3026] p-8 space-y-6">
+          <div
+            data-reveal-child
+            className="lg:col-span-7 bg-[#1E1813] border border-[#3A3026] p-8 space-y-6 card-hover-effect"
+          >
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#D9A441]">
               <ShieldCheck className="w-4 h-4" />
               <span>Official Channels</span>
             </div>
 
-            <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]">
-              Verified Streaming &amp; Video
-            </h3>
+            <SplitHeading
+              text="Verified Streaming & Video"
+              as="h3"
+              className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]"
+            />
 
             <p className="text-sm text-[#BDB4A4] leading-relaxed">
               Jadavine distributes official music through BandLab and video drops via YouTube.
@@ -406,7 +487,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 href={ARTIST.bandlabUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 bg-[#171310] border border-[#3A3026] hover:border-[#D9A441] transition-all group block"
+                className="p-4 bg-[#171310] border border-[#3A3026] hover:border-[#D9A441] transition-all group block card-hover-effect"
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-mono text-[#D9A441]">Platform 01</span>
@@ -423,7 +504,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 href={ARTIST.youtubeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 bg-[#171310] border border-[#3A3026] hover:border-[#D9A441] transition-all group block"
+                className="p-4 bg-[#171310] border border-[#3A3026] hover:border-[#D9A441] transition-all group block card-hover-effect"
               >
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-mono text-[#D9A441]">Platform 02</span>
@@ -439,14 +520,19 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Booking / Inquiry Teaser linking to Connect */}
-          <div className="lg:col-span-5 bg-[#231C16] border border-[#3A3026] p-8 flex flex-col justify-between space-y-6">
+          <div
+            data-reveal-child
+            className="lg:col-span-5 bg-[#231C16] border border-[#3A3026] p-8 flex flex-col justify-between space-y-6 card-hover-effect"
+          >
             <div className="space-y-4">
               <div className="text-xs font-semibold uppercase tracking-widest text-[#D9A441]">
                 Professional Inquiries
               </div>
-              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]">
-                Booking &amp; Collaborations
-              </h3>
+              <SplitHeading
+                text="Booking & Collaborations"
+                as="h3"
+                className="font-serif text-2xl sm:text-3xl font-bold text-[#F5EEDD]"
+              />
               <p className="text-sm text-[#BDB4A4] leading-relaxed">
                 For vocal features, production collaborations, festival inquiries, and studio sessions with Jadavine.
               </p>

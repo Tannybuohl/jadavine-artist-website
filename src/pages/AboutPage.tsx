@@ -1,58 +1,82 @@
 import React, { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { MapPin, Disc, Award, Heart, ArrowUpRight } from 'lucide-react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { MapPin } from 'lucide-react';
 import { ARTIST, TENNESSEE_PRIDE_TRACK } from '../data/artistData';
 import { BandLabPlayer } from '../components/BandLabPlayer';
+import {
+  SplitHeading,
+  CountUpStat,
+  isReducedMotion,
+} from '../components/animations';
 
 interface AboutPageProps {
   onNavigate: (page: string) => void;
 }
 
-export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
+export const AboutPage: React.FC<AboutPageProps> = () => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const bioRef = useRef<HTMLDivElement>(null);
+  const statsRef = useRef<HTMLDivElement>(null);
+  const influencesRef = useRef<HTMLDivElement>(null);
+  const rootsRef = useRef<HTMLDivElement>(null);
+  const closingRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (isReducedMotion() || !containerRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.from('.gsap-about-hero', {
-        y: 30,
-        opacity: 0,
-        duration: 0.9,
-        ease: 'power3.out',
-      });
-      gsap.from('.gsap-influence-card', {
-        y: 20,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
-        delay: 0.2,
-        ease: 'power2.out',
-      });
-    }, containerRef);
+    try {
+      const sections = [
+        { ref: bioRef, selector: '[data-about-reveal]' },
+        { ref: statsRef, selector: '[data-about-reveal]' },
+        { ref: influencesRef, selector: '[data-about-reveal]' },
+        { ref: rootsRef, selector: '[data-about-reveal]' },
+        { ref: closingRef, selector: '[data-about-reveal]' },
+      ];
 
-    return () => ctx.revert();
+      sections.forEach(({ ref, selector }) => {
+        if (!ref.current) return;
+        const items = ref.current.querySelectorAll(selector);
+        if (items.length > 0) {
+          gsap.from(items, {
+            y: 28,
+            opacity: 0,
+            duration: 0.8,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: ref.current,
+              start: 'top 85%',
+              once: true,
+            },
+          });
+        }
+      });
+    } catch (err) {
+      console.warn('AboutPage animation error:', err);
+    }
   }, []);
 
   return (
     <div ref={containerRef} className="space-y-20 sm:space-y-28 pb-24">
       {/* SECTION 1: HEADER & BIO VERBATIM */}
-      <section className="relative border-b border-[#3A3026] pt-8 md:pt-16 pb-16">
+      <section ref={bioRef} className="relative border-b border-[#3A3026] pt-8 md:pt-16 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Bio text */}
-            <div className="lg:col-span-7 space-y-6 gsap-about-hero">
+            <div data-about-reveal className="lg:col-span-7 space-y-6">
               <div className="text-xs font-semibold tracking-widest uppercase text-[#D9A441]">
                 Artist Biography
               </div>
 
-              <h1 className="font-serif text-4xl sm:text-6xl font-black text-[#F5EEDD] tracking-tight">
-                About Jadavine
-              </h1>
+              <SplitHeading
+                text="About Jadavine"
+                as="h1"
+                className="font-serif text-4xl sm:text-6xl font-black text-[#F5EEDD] tracking-tight"
+              />
 
               {/* Bio Verbatim */}
-              <div className="p-6 bg-[#1F1914] border-l-2 border-[#D9A441] space-y-2">
+              <div className="p-6 bg-[#1F1914] border-l-2 border-[#D9A441] space-y-2 card-hover-effect">
                 <span className="text-xs font-mono uppercase text-[#A0988A] tracking-wider">
                   Bio (Verbatim)
                 </span>
@@ -92,14 +116,14 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
             </div>
 
             {/* Profile Photo */}
-            <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-full max-w-sm aspect-square bg-[#1E1813] border-2 border-[#3A3026] p-3 shadow-2xl">
-                <div className="w-full h-full overflow-hidden bg-[#171310]">
+            <div data-about-reveal className="lg:col-span-5 flex justify-center">
+              <div className="relative w-full max-w-sm aspect-square bg-[#1E1813] border-2 border-[#3A3026] p-3 shadow-2xl card-hover-effect">
+                <div className="w-full h-full overflow-hidden bg-[#171310] group">
                   <img
                     src={ARTIST.profilePhoto}
                     alt="Jadavine portrait"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
                 <div className="mt-3 text-center text-xs text-[#A0988A] font-mono">
@@ -111,50 +135,59 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* SECTION 2: STATS BAND */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-[#1E1813] border border-[#3A3026] p-8 sm:p-10">
+      {/* SECTION 2: STATS BAND WITH COUNT-UP ANIMATIONS */}
+      <section ref={statsRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          data-about-reveal
+          className="bg-[#1E1813] border border-[#3A3026] p-8 sm:p-10 card-hover-effect"
+        >
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center divide-y md:divide-y-0 md:divide-x divide-[#2C241C]">
             <div className="space-y-1">
-              <div className="font-serif text-3xl sm:text-5xl font-bold text-[#D9A441] tabular-nums">
-                {ARTIST.stats.followers}
-              </div>
+              <CountUpStat
+                value={1314}
+                className="font-serif text-3xl sm:text-5xl font-bold text-[#D9A441]"
+              />
               <div className="text-xs uppercase tracking-widest text-[#A0988A]">BandLab Followers</div>
             </div>
 
             <div className="space-y-1 pt-4 md:pt-0">
-              <div className="font-serif text-3xl sm:text-5xl font-bold text-[#F5EEDD] tabular-nums">
-                {ARTIST.stats.plays}
-              </div>
+              <CountUpStat
+                value={23861}
+                className="font-serif text-3xl sm:text-5xl font-bold text-[#F5EEDD]"
+              />
               <div className="text-xs uppercase tracking-widest text-[#A0988A]">Total Plays</div>
             </div>
 
             <div className="space-y-1 pt-4 md:pt-0">
-              <div className="font-serif text-3xl sm:text-5xl font-bold text-[#D9A441] tabular-nums">
-                {ARTIST.stats.songs}
-              </div>
+              <CountUpStat
+                value={145}
+                className="font-serif text-3xl sm:text-5xl font-bold text-[#D9A441]"
+              />
               <div className="text-xs uppercase tracking-widest text-[#A0988A]">Catalog Songs</div>
             </div>
 
             <div className="space-y-1 pt-4 md:pt-0">
-              <div className="font-serif text-3xl sm:text-5xl font-bold text-[#F5EEDD] tabular-nums">
-                {ARTIST.stats.released2026}
-              </div>
+              <CountUpStat
+                value={75}
+                className="font-serif text-3xl sm:text-5xl font-bold text-[#F5EEDD]"
+              />
               <div className="text-xs uppercase tracking-widest text-[#A0988A]">Released in 2026</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 3: INFLUENCES (4 CARDS) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-        <div className="border-b border-[#3A3026] pb-4">
+      {/* SECTION 3: INFLUENCES (4 CARDS WITH HOVER LIFT & GLOW) */}
+      <section ref={influencesRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div data-about-reveal className="border-b border-[#3A3026] pb-4">
           <div className="text-xs font-semibold tracking-widest uppercase text-[#D9A441] mb-1">
             Artistic Heritage
           </div>
-          <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]">
-            Key Musical Influences
-          </h2>
+          <SplitHeading
+            text="Key Musical Influences"
+            as="h2"
+            className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]"
+          />
           <p className="text-xs text-[#A0988A] mt-1">
             The foundational artists shaping Jadavine&apos;s melodic ear and narrative focus
           </p>
@@ -164,7 +197,8 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
           {ARTIST.influences.map((inf, idx) => (
             <div
               key={inf.name}
-              className="gsap-influence-card bg-[#1E1813] border border-[#3A3026] hover:border-[#D9A441]/50 p-6 space-y-3 transition-colors"
+              data-about-reveal
+              className="bg-[#1E1813] border border-[#3A3026] hover:border-[#D9A441]/50 p-6 space-y-3 transition-colors card-hover-effect"
             >
               <div className="text-xs font-mono text-[#D9A441]">0{idx + 1}</div>
               <h3 className="font-serif text-2xl font-bold text-[#F5EEDD]">
@@ -179,8 +213,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* SECTION 4: KNOXVILLE ROOTS & 'VOL FOR LIFE' SECTION */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="border border-[#3A3026] bg-[#221A14] p-8 sm:p-12 space-y-8">
+      <section ref={rootsRef} className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div
+          data-about-reveal
+          className="border border-[#3A3026] bg-[#221A14] p-8 sm:p-12 space-y-8 card-hover-effect"
+        >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-6 space-y-4">
               <div className="flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-[#D9A441]">
@@ -188,9 +225,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
                 <span>Knoxville Roots</span>
               </div>
 
-              <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]">
-                Vol For Life
-              </h2>
+              <SplitHeading
+                text="Vol For Life"
+                as="h2"
+                className="font-serif text-3xl sm:text-4xl font-bold text-[#F5EEDD]"
+              />
 
               <p className="text-sm sm:text-base text-[#BDB4A4] leading-relaxed">
                 East Tennessee is etched into every line and rhythm. The pride of the University of Tennessee Volunteers
@@ -224,12 +263,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* SECTION 5: CLOSING QUOTE VERBATIM */}
-      <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div className="py-12 border-y border-[#3A3026] space-y-4">
+      <section ref={closingRef} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div data-about-reveal className="py-12 border-y border-[#3A3026] space-y-4 card-hover-effect bg-[#19130F]">
           <span className="text-[#D9A441] font-serif text-5xl leading-none">&ldquo;</span>
-          <p className="font-serif italic text-3xl sm:text-5xl text-[#F5EEDD] leading-tight">
-            Old school but nice
-          </p>
+          <div className="font-serif italic text-3xl sm:text-5xl text-[#F5EEDD] leading-tight">
+            <SplitHeading text={ARTIST.tagline} as="p" rotate={2.5} />
+          </div>
           <div className="w-12 h-[1px] bg-[#D9A441] mx-auto mt-4" />
           <p className="text-xs uppercase tracking-widest text-[#A0988A]">
             Jadavine · Knoxville, TN

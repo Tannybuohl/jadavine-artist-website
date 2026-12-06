@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Play, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import { ARTIST } from '../data/artistData';
+import { RollingPlays } from './animations';
 
 interface BandLabPlayerProps {
   id: string;
@@ -33,12 +34,12 @@ export const BandLabPlayer: React.FC<BandLabPlayerProps> = ({
 
   return (
     <div
-      className={`group relative overflow-hidden transition-all duration-300 ${
+      className={`group relative overflow-hidden card-hover-effect cursor-pointer ${
         highlight
-          ? 'bg-[#261E17] border border-[#D9A441]/40 shadow-xl shadow-black/40 p-4 md:p-6'
+          ? 'bg-[#261E17] border border-[#D9A441]/50 shadow-xl p-4 md:p-6'
           : compact
-          ? 'bg-[#1F1914] border border-[#3A3026] hover:border-[#D9A441]/40 p-3'
-          : 'bg-[#221A14] border border-[#3A3026] hover:border-[#D9A441]/30 p-4'
+          ? 'bg-[#1F1914] border border-[#3A3026] hover:border-[#D9A441]/50 p-3'
+          : 'bg-[#221A14] border border-[#3A3026] hover:border-[#D9A441]/40 p-4'
       }`}
     >
       {/* Header Info */}
@@ -78,11 +79,7 @@ export const BandLabPlayer: React.FC<BandLabPlayerProps> = ({
           </div>
 
           <div className="flex items-center gap-2 mt-1 text-xs text-[#BDB4A4]">
-            {plays !== undefined && (
-              <span className="tabular-nums">
-                {plays.toLocaleString()} plays
-              </span>
-            )}
+            {plays !== undefined && <RollingPlays plays={plays} />}
             {plays !== undefined && duration && <span aria-hidden="true">·</span>}
             {duration && <span className="tabular-nums">{duration}</span>}
           </div>
